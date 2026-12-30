@@ -974,7 +974,11 @@ private fun CaloriesHoursCard(ex: DayExtras, x: DetailContext) {
     val peak = x.d.hourlyKcal.withIndex().maxByOrNull { it.value ?: 0 }?.takeIf { (it.value ?: 0) > 0 }
     val note = peak?.let { p ->
         val w = workoutHours[p.index]
-        if (w != null) stringResource(R.string.today_sub, clock.hour(p.index), Sports.of(w).name) else stringResource(R.string.today_peak_hour, clock.hour(p.index))
+        if (w != null) {
+            stringResource(R.string.today_sub, clock.hour(p.index), stringResource(Sports.of(w).nameRes))
+        } else {
+            stringResource(R.string.today_peak_hour, clock.hour(p.index))
+        }
     }
     DetailCard {
         CardHeader(stringResource(R.string.today_through_day), note)
@@ -984,7 +988,7 @@ private fun CaloriesHoursCard(ex: DayExtras, x: DetailContext) {
                     null
                 } else {
                     val kcal = x.d.hourlyKcal[h]?.let { stringResource(R.string.today_kcal, formatInt(it)) } ?: stringResource(R.string.today_nothing_recorded)
-                    hourTip(clock, h, workoutHours[h]?.let { stringResource(R.string.today_sub, kcal, Sports.of(it).name) } ?: kcal)
+                    hourTip(clock, h, workoutHours[h]?.let { stringResource(R.string.today_sub, kcal, stringResource(Sports.of(it).nameRes)) } ?: kcal)
                 }
             }
         }
@@ -1007,7 +1011,7 @@ private fun SourcesCard(ex: DayExtras, active: Int) {
                 val minutes = ((w.durationS ?: (w.end - w.start).toInt()) / 60).coerceAtLeast(1)
                 SourceRow(
                     R.drawable.ic_directions_run, c.sunContainer, c.onSunContainer,
-                    Sports.of(w).name,
+                    stringResource(Sports.of(w).nameRes),
                     stringResource(R.string.today_sub, clock.at(w.start), formatMinutes(minutes)),
                     w.kcal ?: 0,
                 ) { navigator.push(Route.Workout(w.start)) }

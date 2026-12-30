@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 健康提醒历史与运动后心率恢复。 -->
+<resources>
+    <string name="health_alerts_title">健康提醒</string>
+    <string name="health_alerts_tab_alerts">提醒</string>
+    <string name="health_alerts_tab_recovery">恢复</string>
+    <!-- 从心率、压力和血氧页面进入 -->
+    <string name="health_alerts_history">提醒记录</string>
+    <plurals name="health_alerts_count">
+        <item quantity="other">%1$d 条提醒</item>
+    </plurals>
+    <!-- 趋势页的入口行 -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="other">近 30 天 %1$d 次</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">近 30 天无提醒</string>
+
+    <!-- 筛选 -->
+    <string name="health_alerts_filter_all">全部</string>
+
+    <!-- 提醒类型 -->
+    <string name="health_alerts_high_hr">心率过高</string>
+    <string name="health_alerts_low_hr">心率过低</string>
+    <string name="health_alerts_low_spo2">血氧过低</string>
+    <string name="health_alerts_high_stress">压力过高</string>
+    <string name="health_alerts_irregular">不规则心律</string>
+
+    <!-- 单条提醒。阈值的数值自带单位，例如“阈值 120 bpm”。 -->
+    <string name="health_alerts_time_range">%1$s–%2$s</string>
+    <string name="health_alerts_limit_value">阈值 %1$s</string>
+    <string name="health_alerts_highest">最高</string>
+    <string name="health_alerts_lowest">最低</string>
+    <string name="health_alerts_limit">阈值</string>
+    <string name="health_alerts_no_limit">手环未发送此提醒的阈值。</string>
+    <string name="health_alerts_readings">测量值</string>
+    <string name="health_alerts_no_readings">手环未随此提醒发送测量值。</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="other">另有 %1$d 条测量值</item>
+    </plurals>
+
+    <!-- 无内容可显示 -->
+    <string name="health_alerts_empty_title">暂无提醒</string>
+    <string name="health_alerts_empty_body">当手环就心率、血氧或压力发出提醒时，提醒及其测量值会在下次同步后显示在这里。并非所有手环都会保存提醒记录。</string>
+    <string name="health_alerts_empty_off">手环上的提醒已关闭。请在提醒设置中开启需要的提醒，开启后会连同测量值显示在这里。</string>
+    <string name="health_alerts_empty_filter">暂无此类提醒</string>
+    <string name="health_alerts_settings">提醒设置</string>
+    <string name="health_alerts_settings_sub">手环提醒的项目及对应阈值</string>
+    <string name="health_alerts_footnote">手环可能误判，例如佩戴松动时。提醒结果不能作为诊断依据。</string>
+
+    <!-- 运动后的心率恢复 -->
+    <string name="health_recovery_title">心率恢复</string>
+    <string name="health_recovery_drop">−%1$d bpm</string>
+    <string name="health_recovery_no_drop">未下降</string>
+    <string name="health_recovery_after_1">1 分钟后</string>
+    <string name="health_recovery_after_2">2 分钟后</string>
+    <string name="health_recovery_at_end">结束时</string>
+    <string name="health_recovery_at_1">1 分钟后</string>
+    <string name="health_recovery_at_2">2 分钟后</string>
+    <string name="health_recovery_approximate">基于约 1 分钟间隔的测量值，结果仅为近似值。</string>
+    <string name="health_recovery_missing">此次运动结束后没有心率记录。下次停止运动时请继续佩戴手环，并保持每分钟测量一次心率。</string>
+    <string name="health_recovery_settings">心率设置</string>
+    <string name="health_recovery_empty_title">暂无恢复数据</string>
+    <string name="health_recovery_empty_body">这里显示运动结束后的前两分钟内，心率下降了多少。停止运动时请继续佩戴手环，并保持每分钟测量一次心率。</string>
+    <string name="health_recovery_footnote">从运动结束时到之后一两分钟内心率的下降幅度。通常下降越多，代表体能越好。</string>
+</resources>

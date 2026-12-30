@@ -21,6 +21,7 @@ object AppLocales {
     /** Languages shipped in this build. Extended by each language PR alongside `localeFilters`. */
     val SUPPORTED: List<AppLanguage> = listOf(
         AppLanguage("en", "English"),
+        AppLanguage("zh-CN", "简体中文"),
     )
 
     /** Android 13 (API 33) introduced system per-app language preferences via [LocaleManager]. */

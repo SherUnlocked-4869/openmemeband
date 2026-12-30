@@ -1,7 +1,7 @@
 package club.touchtech.openmemeband.ui.trends
 
-import androidx.annotation.StringRes
 import android.text.format.DateFormat
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -435,7 +435,7 @@ private fun sleepDaySubtitle(s: HealthStore.Sleep, isLatest: Boolean): String {
     val isNap = SleepScores.isNap(s)
     return when {
         isNap && isLatest -> stringResource(R.string.h_last_nap)
-        isNap -> stringResource(R.string.sleep_nap_on, DateTimeFormatter.ofPattern("EEE d MMM", locale).format(s.nightDate()))
+        isNap -> stringResource(R.string.sleep_nap_on, DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale).format(s.nightDate()))
         isLatest -> stringResource(
             R.string.today_sub,
             stringResource(R.string.sleep_last_night),

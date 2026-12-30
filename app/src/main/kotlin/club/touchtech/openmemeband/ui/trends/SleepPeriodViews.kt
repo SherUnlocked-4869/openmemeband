@@ -1,7 +1,7 @@
 package club.touchtech.openmemeband.ui.trends
 
-import androidx.annotation.StringRes
 import android.text.format.DateFormat
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
