@@ -30,6 +30,8 @@ import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.theme.Omb
+import java.text.Normalizer
+import java.util.Locale
 
 /**
  * The end of the Band tab: "More options", folded so that erasing and unpairing the band isn't a tap away.
@@ -77,11 +79,22 @@ internal fun EraseBandGroup(connected: Boolean, onErase: () -> Unit) {
     }
 }
 
+/**
+ * Whether [typed] is [word], whatever the case and accents: XÓA and XOÁ are both spelled right, and
+ * not every keyboard makes the same İ.
+ */
+internal fun typedMatches(typed: String, word: String): Boolean = plain(typed) == plain(word)
+
+private fun plain(text: String): String =
+    Normalizer.normalize(text.trim().uppercase(Locale.ROOT), Normalizer.Form.NFKD).replace(ACCENTS, "")
+
+private val ACCENTS = Regex("\\p{Mn}+")
+
 @Composable
 private fun EraseBandSheet(onErase: () -> Unit, onDismiss: () -> Unit) {
     val word = stringResource(R.string.band_erase_word)
     var typed by rememberSaveable { mutableStateOf("") }
-    val matches = typed.trim().equals(word, ignoreCase = true)
+    val matches = typedMatches(typed, word)
     OmbSheet(onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.band_erase_title), style = Omb.text.sheetTitle, color = Omb.colors.text)

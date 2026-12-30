@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -461,9 +462,10 @@ private fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) {
             val on = tab == selected
             Column(
                 Modifier
-                    .width(72.dp)
+                    .weight(1f)
                     .clip(CircleShape)
                     .clickable(role = Role.Tab) { onSelect(tab) }
+                    .padding(horizontal = 2.dp)
                     .semantics { this.selected = on },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -478,6 +480,8 @@ private fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) {
                     stringResource(label),
                     style = Omb.text.navLabel.copy(fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Bold),
                     color = if (on) Omb.colors.text else Omb.colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
