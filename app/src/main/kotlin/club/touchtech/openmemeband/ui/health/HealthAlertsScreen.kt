@@ -325,7 +325,7 @@ private fun RecoveryRow(workout: HealthStore.Workout, recovery: HrRecovery, cloc
     val sport = Sports.of(workout)
     val dropped = recoveryDrop(recovery)
     ListRow(
-        title = sport.name,
+        title = stringResource(sport.nameRes),
         subtitle = readingTime(workout.start, clock),
         onClick = onClick,
         leading = { IconTile(sportIcon(sport), Omb.colors.sunContainer, Omb.colors.onSunContainer) },
