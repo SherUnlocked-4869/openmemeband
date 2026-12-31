@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -79,6 +80,7 @@ import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
 import club.touchtech.openmemeband.ui.today.dateRange
+import club.touchtech.openmemeband.ui.today.rememberPageListState
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -129,6 +131,7 @@ fun TrendsTab() {
             ) { p ->
                 val back = count - 1 - p
                 TrendsPage(
+                    list = rememberPageListState(pager, p),
                     range = range,
                     end = today.minusDays(back.toLong() * range.days),
                     back = back,
@@ -145,6 +148,7 @@ fun TrendsTab() {
 
 @Composable
 private fun TrendsPage(
+    list: LazyListState,
     range: TrendRange,
     end: LocalDate,
     back: Int,
@@ -160,6 +164,7 @@ private fun TrendsPage(
     var info by remember { mutableStateOf<MetricInfo?>(null) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        state = list,
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

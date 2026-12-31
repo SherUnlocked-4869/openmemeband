@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -29,10 +30,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -238,31 +241,45 @@ private fun HeartCard(w: HealthStore.Workout, hr: List<Pair<Long, Int>>, zones: 
     }
 }
 
-/** How far the heart rate fell in the two minutes after the workout, or why that isn't known. */
+/** How the heart rate came down after the workout, or why that isn't known. */
 @Composable
 private fun RecoveryCard(recovery: HrRecovery?) {
     val c = Omb.colors
-    val title = stringResource(R.string.health_recovery_title)
-    if (recovery == null) {
-        val n = nav
-        Card {
-            CardHead(title, null, R.drawable.ic_monitor_heart, c.onRoseContainer)
+    val drop = recovery?.let { recoveryDrop(it) }?.let { (bpm, after) -> stringResource(R.string.workouts_value_level, bpm, after) }
+    Card {
+        CardHead(stringResource(R.string.health_recovery_title), drop, R.drawable.ic_monitor_heart, c.onRoseContainer)
+        if (recovery == null) {
+            val n = nav
             Text(stringResource(R.string.health_recovery_missing), style = Omb.text.rowSub, color = c.textSecondary)
             PillButton(stringResource(R.string.health_recovery_settings), { n.push(Route.SettingsSub(SettingsPage.HEART_RATE)) }, style = PillStyle.TONAL)
+        } else {
+            RecoveryValues(recovery)
+            recovery.note?.let { Text(stringResource(recoveryNote(it)), style = Omb.text.meta, color = c.textSecondary) }
         }
-        return
     }
-    val (drop, after) = recoveryDrop(recovery)
-    val cells = listOfNotNull(
-        stringResource(R.string.health_recovery_at_end) to recovery.endHr,
-        recovery.after1Min?.let { stringResource(R.string.health_recovery_at_1) to it },
-        recovery.after2Min?.let { stringResource(R.string.health_recovery_at_2) to it },
-    ).map { (label, bpm) -> label to stringResource(R.string.workouts_value_bpm, bpm) }
-    Card {
-        CardHead(title, stringResource(R.string.workouts_value_level, drop, after), R.drawable.ic_monitor_heart, c.onRoseContainer)
-        StatGrid(cells, columns = 3, labelColor = c.textSecondary, valueColor = c.text, rowGap = 14.dp)
-        if (!recovery.exact) Text(stringResource(R.string.health_recovery_approximate), style = Omb.text.meta, color = c.textSecondary)
+}
+
+/** The end and the later moments in one row, or two by two when the text is too large for that. */
+@Composable
+private fun RecoveryValues(recovery: HrRecovery) {
+    val cells = listOf(stringResource(R.string.health_recovery_at_end) to stringResource(R.string.workouts_value_bpm, recovery.endHr)) +
+        recovery.points.map { stringResource(R.string.health_recovery_minutes, it.minutes) to stringResource(R.string.workouts_value_bpm, it.bpm) }
+    val measurer = rememberTextMeasurer()
+    val widest = cells.maxOf { (label, value) -> maxOf(measurer.measure(label, Omb.text.meta).size.width, measurer.measure(value, Omb.text.cardTitle).size.width) }
+    BoxWithConstraints {
+        val inOneRow = HrRecovery.MAX_POINTS + 1
+        val gap = 8.dp
+        val fits = with(LocalDensity.current) { widest.toDp() } * inOneRow + gap * (inOneRow - 1) <= maxWidth
+        StatGrid(cells, columns = if (fits) inOneRow else 2, labelColor = Omb.colors.textSecondary, valueColor = Omb.colors.text, rowGap = 14.dp, colGap = gap)
     }
+}
+
+private fun recoveryNote(note: HrRecovery.Note): Int = when (note) {
+    HrRecovery.Note.KEPT_MOVING -> R.string.health_recovery_note_moving
+    HrRecovery.Note.COOLED_DOWN -> R.string.health_recovery_note_cooled_down
+    HrRecovery.Note.ROSE_AGAIN -> R.string.health_recovery_note_rose
+    HrRecovery.Note.NEXT_WORKOUT -> R.string.health_recovery_note_next
+    HrRecovery.Note.EASY_FINISH -> R.string.health_recovery_note_easy
 }
 
 /** Time in each zone, lowest first, with the zone's bpm range and share. */

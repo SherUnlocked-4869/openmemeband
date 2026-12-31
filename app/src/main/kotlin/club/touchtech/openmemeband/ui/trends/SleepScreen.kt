@@ -108,6 +108,7 @@ import club.touchtech.openmemeband.ui.today.Period
 import club.touchtech.openmemeband.ui.today.PeriodArrows
 import club.touchtech.openmemeband.ui.today.dateRange
 import club.touchtech.openmemeband.ui.today.monthName
+import club.touchtech.openmemeband.ui.today.rememberPageListState
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -206,7 +207,7 @@ fun SleepScreen(sleepVm: SleepViewModel = viewModel()) {
                 val mainNight = loaded?.main ?: SleepNight(day.main, emptyList(), null)
                 val extras = loaded?.extras ?: day.extras.map { SleepNight(it, emptyList(), null) }
                 val details = loaded?.details ?: remember(day.main) { SleepDetails.resolve(day.main, day.main.asleepMin) }
-                SleepPage(rememberLazyListState()) {
+                SleepPage(rememberPageListState(pager, page)) {
                     item(key = "hero") { SleepHero(mainNight, loaded?.score, extras, goalHours) }
                     item(key = "stages") { NightCard(mainNight, details) }
                     item(key = "stageTiles") { StageTiles(mainNight) }
@@ -260,7 +261,7 @@ fun SleepScreen(sleepVm: SleepViewModel = viewModel()) {
                     val flow = remember(period, start) { sleepVm.period(period, start) }
                     val initial = remember(period, start) { sleepVm.cachedPeriod(period, start) }
                     val pd by flow.collectAsStateWithLifecycle(initial)
-                    SleepPage(rememberLazyListState()) {
+                    SleepPage(rememberPageListState(pager, page)) {
                         val p = pd ?: return@SleepPage
                         sleepPeriod(
                             data = p,

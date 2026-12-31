@@ -1,9 +1,12 @@
 package club.touchtech.openmemeband.ui.today
 
 import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -17,10 +20,10 @@ import java.time.LocalDate
 import kotlin.math.abs
 
 /**
- * Keeps a day pager (last page = [today]) and the app's selected [day] in step. A swipe that
+ * Keeps a day pager (last page = [today]) and its screen's selected [day] in step. A swipe that
  * settles on another page selects its day through [onDay]; a day picked anywhere else (the week
- * strip, the arrows, another screen) scrolls the pager there. Only swipes report back, so a
- * scroll we started ourselves can never pick a day on its own.
+ * strip, the arrows) scrolls the pager there. Only swipes report back, so a scroll we started
+ * ourselves can never pick a day on its own.
  */
 @Composable
 fun SyncDayPager(pager: PagerState, day: LocalDate, today: LocalDate, onDay: (LocalDate) -> Unit) {
@@ -43,6 +46,18 @@ fun SyncDayPager(pager: PagerState, day: LocalDate, today: LocalDate, onDay: (Lo
             if (abs(target - pager.currentPage) <= 7) pager.animateScrollToPage(target) else pager.scrollToPage(target)
         }
     }
+}
+
+/**
+ * The scroll position of one [page] of [pager]. A page that isn't the settled one goes back to its
+ * top, so every period you step to starts there, also one you scrolled before. The settled page
+ * keeps its place, through a rotation or a screen opened from it too.
+ */
+@Composable
+fun rememberPageListState(pager: PagerState, page: Int): LazyListState {
+    val list = rememberLazyListState()
+    if (pager.settledPage != page) SideEffect { list.requestScrollToItem(0) }
+    return list
 }
 
 /**
