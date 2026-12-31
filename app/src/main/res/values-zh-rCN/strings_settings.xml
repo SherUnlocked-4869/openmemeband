@@ -268,12 +268,12 @@
     <string name="hc_kind_resting_hr">%1$d 条静息心率</string>
     <string name="hc_kind_sleep">%1$d 条睡眠</string>
     <string name="hc_kind_workout">%1$d 条运动</string>
-    <string name="hc_kind_vo2max">%1$d 条 VO₂ max</string>
-    <string name="hc_kind_hrv">%1$d 条 HRV</string>
     <string name="hc_kind_workout_heart_rate">%1$d 条运动心率</string>
     <string name="hc_kind_workout_speed">%1$d 条运动速度</string>
     <string name="hc_kind_workout_cadence">%1$d 条运动步频/踏频</string>
     <string name="hc_kind_workout_elevation">%1$d 条运动爬升</string>
+    <string name="hc_kind_vo2max">%1$d 条 VO₂ max</string>
+    <string name="hc_kind_hrv">%1$d 条 HRV</string>
 
     <string name="import_step_opening">正在打开</string>
     <string name="import_step_reading">正在读取 %1$s</string>

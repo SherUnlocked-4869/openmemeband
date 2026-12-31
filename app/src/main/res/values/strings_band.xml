@@ -23,7 +23,7 @@
     <string name="band_batt_added">Added</string>
     <string name="band_batt_now">Just now</string>
     <!-- A rough figure: "~2 days ago" -->
-    <string name="band_batt_rough">~%1$s</string>
+    <string name="band_batt_rough" translatable="false">~%1$s</string>
     <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
     <string name="band_batt_between">Between %1$s and %2$s</string>
     <!-- Battery level before and after charging: "5% → 100%" -->
@@ -374,7 +374,7 @@
     <string name="band_job_face_no_id">This face file has no face ID (newer format), so it can’t be installed yet</string>
     <string name="band_job_no_answer">The band didn’t answer</string>
     <string name="band_job_face_already_installed">That face was already on the band; it’s now the current one</string>
-    <string name="band_job_face_already_installed_no_switch">That face is already on the band, but the band didn’t confirm switching to it</string>
+    <string name="band_job_face_switch_unconfirmed">That face is already on the band, but the band didn’t confirm the switch to it</string>
     <string name="band_job_face_not_kept">The band didn’t keep the face</string>
     <string name="band_job_face_installed">Face installed: %1$s</string>
     <string name="band_job_face_updated">Face updated: %1$s</string>

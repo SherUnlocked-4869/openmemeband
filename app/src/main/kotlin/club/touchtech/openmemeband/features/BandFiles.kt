@@ -652,7 +652,7 @@ class BandFiles(
             prep.status == Watchfaces.ALREADY_INSTALLED -> {
                 val answer = request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { (it as? Incoming.FaceAnswer)?.takeIf { a -> a.subtype == Watchfaces.SUB_SET } }
                 if (!InstallCheck.isCurrent(id, answer?.ok == true, refreshFaces().conclusive)) {
-                    throw Stop(UiText(R.string.band_job_face_already_installed_no_switch))
+                    throw Stop(UiText(R.string.band_job_face_switch_unconfirmed))
                 }
                 // Nothing was uploaded, so the face on the band may not be this file: its preview stays.
                 return Installed(id, name, text(R.string.band_job_face_already_installed), uploaded = false)

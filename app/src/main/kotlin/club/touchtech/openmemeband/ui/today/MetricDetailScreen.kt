@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -30,7 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -87,7 +87,6 @@ import club.touchtech.openmemeband.ui.theme.OmbType
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
-import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -125,12 +124,12 @@ fun MetricDetailScreen(
     val navigator = nav
     val link by vm.link.collectAsStateWithLifecycle()
     val connected = link is LinkState.Connected
-    val day by health.day.collectAsStateWithLifecycle()
+    // Starts on the day Today shows; stepping on from there stays in this screen.
+    var day by rememberSaveable { mutableStateOf(health.day.value) }
     val live by health.live.collectAsStateWithLifecycle()
     val bandSettings by vm.bandSettings.collectAsStateWithLifecycle()
     val alerts by alertsVm.alerts.collectAsStateWithLifecycle()
     val alertCounts = remember(alerts) { alerts.orEmpty().groupingBy { it.kind.metric }.eachCount() }
-    LaunchedEffect(day) { vm.setDay(day) }
     WarmNeighbourDays(health, vm, day)
     var period by rememberSaveable { mutableStateOf(Period.DAY) }
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -148,7 +147,7 @@ fun MetricDetailScreen(
         },
     )
     val openDay: (LocalDate) -> Unit = { d ->
-        health.shiftDay(ChronoUnit.DAYS.between(health.day.value, d))
+        day = d
         period = Period.DAY
     }
 
@@ -159,7 +158,7 @@ fun MetricDetailScreen(
             val scope = rememberCoroutineScope()
             val shown = period.startAt(pager.currentPage, today, firstDay)
             val holdsToday = !today.isBefore(shown) && !today.isAfter(period.endOf(shown))
-            if (period == Period.DAY) SyncDayPager(pager, day, today) { d -> health.shiftDay(ChronoUnit.DAYS.between(health.day.value, d)) }
+            if (period == Period.DAY) SyncDayPager(pager, day, today) { day = it }
             val wantsLive = metric == Metric.STEPS || metric == Metric.HEART_RATE || metric == Metric.CALORIES
             LiveWatch(health, wantsLive && connected && holdsToday)
 
@@ -170,7 +169,7 @@ fun MetricDetailScreen(
                 actions = {
                     PeriodArrows(period, canPrevious = pager.currentPage > 0, canNext = pager.currentPage < period.last) { step ->
                         if (period == Period.DAY) {
-                            health.shiftDay(step.toLong())
+                            day = day.plusDays(step.toLong()).coerceAtMost(today)
                         } else {
                             scope.launch { pager.animateScrollToPage((pager.currentPage + step).coerceIn(0, period.last)) }
                         }
@@ -190,11 +189,12 @@ fun MetricDetailScreen(
             }
             HorizontalPager(pager, Modifier.fillMaxWidth().weight(1f), key = { it }, verticalAlignment = Alignment.Top) { page ->
                 val start = period.startAt(page, today, firstDay)
+                val list = rememberPageListState(pager, page)
                 if (period == Period.DAY) {
                     val d = dayDataOf(health, start)
                     val ex = dayExtrasOf(vm, start)
                     val week = if (metric == Metric.STEPS || metric == Metric.CALORIES) weekOf(vm, start, firstDay) else null
-                    DetailList {
+                    DetailList(list) {
                         if (d == null) return@DetailList
                         val isToday = start == today
                         val ctx = DetailContext(start, isToday, d, ex, live.takeIf { isToday }, vm, bandSettings, alertCounts)
@@ -210,7 +210,7 @@ fun MetricDetailScreen(
                     val flow = remember(period, start) { periods.data(period, start) }
                     val initial = remember(period, start) { periods.cached(period, start) }
                     val pd by flow.collectAsStateWithLifecycle(initial)
-                    DetailList {
+                    DetailList(list) {
                         val p = pd ?: return@DetailList
                         val x = PeriodContext(p, today, day, live, vm, openDay)
                         when (metric) {
@@ -230,14 +230,16 @@ fun MetricDetailScreen(
 
 /** One page of a detail screen: the 16 dp gutter of a pushed screen, clear of the navigation bar. */
 @Composable
-private fun DetailList(content: LazyListScope.() -> Unit) {
+private fun DetailList(state: LazyListState, content: LazyListScope.() -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        state = state,
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         content()
-        item(key = "nav-bar") { Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) }
+        // No key: it's the only item until the page has loaded, and the list would follow a keyed one to the bottom.
+        item { Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) }
     }
 }
 
@@ -974,11 +976,7 @@ private fun CaloriesHoursCard(ex: DayExtras, x: DetailContext) {
     val peak = x.d.hourlyKcal.withIndex().maxByOrNull { it.value ?: 0 }?.takeIf { (it.value ?: 0) > 0 }
     val note = peak?.let { p ->
         val w = workoutHours[p.index]
-        if (w != null) {
-            stringResource(R.string.today_sub, clock.hour(p.index), stringResource(Sports.of(w).nameRes))
-        } else {
-            stringResource(R.string.today_peak_hour, clock.hour(p.index))
-        }
+        if (w != null) stringResource(R.string.today_sub, clock.hour(p.index), stringResource(Sports.of(w).nameRes)) else stringResource(R.string.today_peak_hour, clock.hour(p.index))
     }
     DetailCard {
         CardHeader(stringResource(R.string.today_through_day), note)

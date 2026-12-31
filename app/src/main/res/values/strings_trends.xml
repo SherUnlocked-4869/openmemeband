@@ -126,7 +126,7 @@
     <string name="trends_fitness_state_maintaining">Maintaining</string>
     <string name="trends_fitness_state_productive">Productive</string>
     <string name="trends_fitness_state_overreaching">Overreaching</string>
-    <string name="trends_fitness_state_ratio">%1$s×</string>
+    <string name="trends_fitness_state_ratio" translatable="false">%1$s×</string>
     <string name="trends_fitness_state_acute">Last 7 days: %1$d</string>
     <string name="trends_fitness_state_chronic">28-day avg: %1$d/wk</string>
     <string name="trends_fitness_state_detraining_about">Lighter than your usual load.</string>
@@ -216,7 +216,7 @@
     <string name="sleep_hrv_night_low">Night low</string>
     <string name="sleep_hrv_night_high">Night high</string>
     <string name="sleep_hrv_your_usual">Your usual</string>
-    <string name="sleep_hrv_span">%1$d–%2$d</string>
+    <string name="sleep_hrv_span" translatable="false">%1$d–%2$d</string>
     <string name="sleep_overnight_vitals">Overnight vitals</string>
     <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
     <string name="sleep_no_beats_title">No HRV for this night</string>
@@ -264,7 +264,7 @@
     <string name="sleep_score">score</string>
     <string name="sleep_score_desc">Sleep score %1$d</string>
     <string name="sleep_asleep">Asleep</string>
-    <string name="sleep_window">%1$s → %2$s</string>
+    <string name="sleep_window" translatable="false">%1$s → %2$s</string>
     <string name="sleep_time_asleep">Time asleep</string>
     <!-- Title of the stages chart: with and without the times in and out of bed -->
     <string name="sleep_your_night_in_bed">Your night in bed</string>
@@ -317,7 +317,7 @@
     <string name="sleep_tip_nap">Nap · %1$s</string>
     <string name="sleep_row_nap_only">Nap · %1$s → %2$s</string>
     <!-- Under the nightly bars while a night is picked: a stage and how long it lasted, "Deep 1h 32m" -->
-    <string name="sleep_legend_stage">%1$s %2$s</string>
+    <string name="sleep_legend_stage" translatable="false">%1$s %2$s</string>
     <!-- Bedtimes and wake-ups on a scale from the earliest to the latest, "±22m around 11:03 pm" between them -->
     <string name="sleep_bedtimes">Bedtimes</string>
     <string name="sleep_wake_ups">Wake-ups</string>
@@ -329,7 +329,7 @@
     <string name="sleep_regularity_steady">Steady</string>
     <string name="sleep_regularity_moderate">Moderate</string>
     <string name="sleep_regularity_variable">Variable</string>
-    <string name="sleep_spread_value">±%1$s</string>
+    <string name="sleep_spread_value" translatable="false">±%1$s</string>
     <string name="sleep_regularity_needs_nights">Bedtime regularity shows after %1$d nights</string>
     <!-- %1$s is a day: "Sun" or "9 Nov" -->
     <string name="sleep_best_score">Best score · %1$s</string>

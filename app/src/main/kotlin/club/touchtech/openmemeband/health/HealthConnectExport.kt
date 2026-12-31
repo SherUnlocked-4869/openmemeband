@@ -92,12 +92,12 @@ class HealthConnectExport(private val context: Context, private val store: Healt
         RESTING_HR(R.string.hc_kind_resting_hr),
         SLEEP(R.string.hc_kind_sleep),
         WORKOUT(R.string.hc_kind_workout),
-        VO2MAX(R.string.hc_kind_vo2max),
-        HRV(R.string.hc_kind_hrv),
         WORKOUT_HEART_RATE(R.string.hc_kind_workout_heart_rate),
         WORKOUT_SPEED(R.string.hc_kind_workout_speed),
         WORKOUT_CADENCE(R.string.hc_kind_workout_cadence),
         WORKOUT_ELEVATION(R.string.hc_kind_workout_elevation),
+        VO2MAX(R.string.hc_kind_vo2max),
+        HRV(R.string.hc_kind_hrv),
     }
 
     private val prefs = context.getSharedPreferences("health_connect", Context.MODE_PRIVATE)
@@ -160,7 +160,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
         if (granted.isEmpty()) return context.getString(R.string.hc_result_no_permissions)
         _status.value = _status.value.copy(running = true)
         val now = System.currentTimeMillis() / 1000
-        val last = sentUntil(prefs.getLong("sent", -1L).takeIf { it >= 0 }, prefs.getLong("last", 0L), prefs.getString("result", null)) / 1000
+        val last = sentUntil(prefs.getLong("sent", -1L).takeIf { it >= 0 }, prefs.getLong("last", 0L), _status.value.lastFailed) / 1000
         val from = if (full || last == 0L) now - FIRST_EXPORT_DAYS * 86_400 else last - 86_400
         val result = runCatching { Result(write(granted, from, now + 3600)) }.getOrElse {
             LogBook.w("Health Connect export failed", it)
@@ -305,7 +305,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
                 }.onSuccess { add(RecordKind.WORKOUT, it) }.onFailure { LogBook.w("Health Connect: skipped a workout", it) }
                 fun addAll(kind: RecordKind, build: () -> List<Record>) = runCatching(build)
                     .onSuccess { list -> list.forEach { add(kind, it) } }
-                    .onFailure { LogBook.w("Health Connect: skipped a workout's $kind", it) }
+                    .onFailure { LogBook.w("Health Connect: skipped a workout's records (${kind.name.lowercase()})", it) }
                 if (can(HeartRateRecord::class)) addAll(RecordKind.WORKOUT_HEART_RATE, extra::heartRate)
                 if (can(SpeedRecord::class)) addAll(RecordKind.WORKOUT_SPEED, extra::speed)
                 if (can(StepsCadenceRecord::class)) addAll(RecordKind.WORKOUT_CADENCE, extra::stepsCadence)
@@ -424,7 +424,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
 
 /**
  * Up to when everything is in Health Connect (ms), 0 for never: [sent] when it's stored. An install without
- * it has only the time of the [lastTry], which counts unless that one failed.
+ * it has only the time of the [lastTry], which counts unless that one failed ([lastFailed]).
  */
-internal fun sentUntil(sent: Long?, lastTry: Long, lastResult: String?): Long =
-    sent ?: if (lastResult?.startsWith("Failed") == true) 0L else lastTry
+internal fun sentUntil(sent: Long?, lastTry: Long, lastFailed: Boolean): Long =
+    sent ?: if (lastFailed) 0L else lastTry

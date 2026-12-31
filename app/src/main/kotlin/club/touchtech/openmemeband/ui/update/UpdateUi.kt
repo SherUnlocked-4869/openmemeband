@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,8 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -140,7 +146,10 @@ private fun actionLabel(state: UpdateState): String? = when (state) {
     else -> null
 }
 
-/** Prompt dialog showing the version, size and changelog before downloading/installing an update. */
+/**
+ * Prompt dialog showing the version, size and changelog before downloading/installing an update.
+ * Only the changelog scrolls, so the progress and buttons stay in view.
+ */
 @Composable
 private fun UpdatePromptDialog(
     state: UpdateState,
@@ -160,8 +169,14 @@ private fun UpdatePromptDialog(
         is UpdateState.Failed -> stringResource(R.string.upd_retry)
         else -> stringResource(R.string.upd_download_install)
     }
+    // Medium height, but with room for the fixed parts in short windows and with large text.
+    val maxHeight = with(LocalDensity.current) {
+        max(LocalWindowInfo.current.containerSize.height.toDp() * 0.6f, 360.dp * fontScale)
+    }
     OmbDialog(
         onDismiss = onDismiss,
+        modifier = Modifier.heightIn(max = maxHeight),
+        scrollable = false,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 IconTile(R.drawable.ic_download, size = 36.dp)
@@ -189,12 +204,13 @@ private fun UpdatePromptDialog(
         },
     ) {
         Column(
-            Modifier.fillMaxWidth().clip(OmbShapes.inner).background(c.surfaceContainer).padding(14.dp),
+            Modifier.weight(1f, fill = false).fillMaxWidth().clip(OmbShapes.inner).background(c.surfaceContainer).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(stringResource(R.string.upd_whats_new).uppercase(), style = Omb.text.eyebrow, color = c.primary)
             Text(
                 info.changelog ?: stringResource(R.string.upd_no_changelog),
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                 style = Omb.text.body,
                 color = c.text,
             )

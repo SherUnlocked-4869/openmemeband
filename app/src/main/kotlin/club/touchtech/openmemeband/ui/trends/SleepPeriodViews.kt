@@ -350,7 +350,7 @@ private fun SleepTimesCard(
 private fun BestScoreRow(date: LocalDate, score: Int, scoreDelta: Int?, month: Boolean) {
     val c = Omb.colors
     val locale = uiLocale()
-    val day = remember(locale, month) { DateTimeFormatter.ofPattern(if (month) "d MMM" else "EEE", locale) }
+    val day = remember(locale, month) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, if (month) "dMMM" else "EEE"), locale) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.sleep_best_score, day.format(date)), style = Omb.text.chip, color = c.text)

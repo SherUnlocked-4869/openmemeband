@@ -271,12 +271,12 @@
     <string name="hc_kind_resting_hr">%1$d resting HR</string>
     <string name="hc_kind_sleep">%1$d sleep</string>
     <string name="hc_kind_workout">%1$d workout</string>
-    <string name="hc_kind_vo2max">%1$d VO₂ max</string>
-    <string name="hc_kind_hrv">%1$d HRV</string>
     <string name="hc_kind_workout_heart_rate">%1$d workout heart rate</string>
     <string name="hc_kind_workout_speed">%1$d workout speed</string>
     <string name="hc_kind_workout_cadence">%1$d workout cadence</string>
     <string name="hc_kind_workout_elevation">%1$d workout elevation</string>
+    <string name="hc_kind_vo2max">%1$d VO₂ max</string>
+    <string name="hc_kind_hrv">%1$d HRV</string>
 
     <string name="import_step_opening">Opening</string>
     <string name="import_step_reading">Reading %1$s</string>
